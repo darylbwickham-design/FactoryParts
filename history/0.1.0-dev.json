@@ -1,0 +1,7 @@
+{
+  "Source/FactoryParts/FactoryParts.Build.cs": "275ec9a39b7b2cd2d4eebc8b6daa960060401733a35fed2aa1ebe185a63fc9a3",
+  "Source/FactoryParts/Private/FactoryPartCatalogue.cpp": "44bdac28f3d7e0df36d4d6fbefbd201a29ae02c3da1cf4005e95fb9a3ffbf439",
+  "Source/FactoryParts/Private/FactoryParts.cpp": "6bddbac30606bcc9c5296a4b9ba86a9eaf8b735ebee26c124457738104a5211e",
+  "Source/FactoryParts/Public/FactoryCapabilities.h": "0586998ad29c35f99991bf3371c6412e7d874c5c1488148ce8c61b88fb079224",
+  "Source/FactoryParts/Public/FactoryPartCatalogue.h": "59aef938b00e441f5a263b4d64e5fa26623b7b1655a42853258c189b1672ea41"
+}
