@@ -39,6 +39,8 @@ Parts gives mods a common way to identify assets, attach equipment to hosts and 
 
 The [plugin directory](Plugin/FactoryParts) contains the release source, descriptor and editable Unreal packages. [Tools](Tools) contains authoring or build helpers. The original scripts assume the development workspace layout and local SDK paths. Supply your own matching Satisfactory SDK, SML and dependencies. Do not install this checkout as a Steam build. Use the release ZIP for play.
 
+[Original art and audio inputs](ArtSource) for this module are stored separately from the editable plugin.
+
 ## Support
 
 [Report an issue](https://github.com/darylbwickham-design/FactoryParts/issues/new) with the game build, plugin versions, renderer, reproduction steps and relevant log lines. Remove personal paths and account details.

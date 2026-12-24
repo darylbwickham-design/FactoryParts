@@ -1,0 +1,70 @@
+{
+ "Raw/SM_Port5BeltIn.json": {
+  "archive": "art-001.zip",
+  "sha256": "2155fdd102f912453bbe5455a740b7ef662d4b5b7ea81ad0e5daa080f9eb2a6a"
+ },
+ "Raw/SM_Port5BeltOut.json": {
+  "archive": "art-001.zip",
+  "sha256": "fa5e58f18fe764bf85c9ba1ced4b2d84e98cb4c35a8b9bc24a070bad5aabb264"
+ },
+ "Raw/SM_Port5Collar.json": {
+  "archive": "art-001.zip",
+  "sha256": "78cf8b91d49d9c8c0eb720190c2b4414b364f93500cf02a38407a4d251eca2a6"
+ },
+ "Raw/SM_Port5Lining.json": {
+  "archive": "art-001.zip",
+  "sha256": "048d3dc34c515cd1bb6d56a4cec13428da0aa1d25b4b6bf309dadd8353e9dbef"
+ },
+ "Raw/SM_Port5PipeIn.json": {
+  "archive": "art-001.zip",
+  "sha256": "60e76d909300a5a5c872090d06155d94e1b84e7e06b11a8407fde13b62b6871a"
+ },
+ "Raw/SM_Port5PipeOut.json": {
+  "archive": "art-001.zip",
+  "sha256": "f957a049ebb7b25744f7c06c1fc12ef2583593ea09a2957b936b58100ec7a7c6"
+ },
+ "Raw/T_Earlyfinish.png": {
+  "archive": "art-001.zip",
+  "sha256": "d13896a70e32a9b9b4a96735fe6b895d12641f6dd6f2dcb695679b5de597815f"
+ },
+ "Raw/T_Earlysurface.png": {
+  "archive": "art-001.zip",
+  "sha256": "8397f28af8a342b746ad57dbed50124e526d2d619d982f67c051cf9e0de075ea"
+ },
+ "Raw/T_Field6finish.png": {
+  "archive": "art-001.zip",
+  "sha256": "cc7e76467982a556dc8e8663de4e825ab3c645341e62c71f90f94c5e0a8f9a9c"
+ },
+ "Raw/T_Field6normal.png": {
+  "archive": "art-001.zip",
+  "sha256": "741d1ab86d95de8e275d738eccac7b727591bd426361af0cbeb81f877014e059"
+ },
+ "Raw/T_Field6surface.png": {
+  "archive": "art-001.zip",
+  "sha256": "84ea5df5a9dddfcf26078160ebee69ceb526631068bc68ba8bc206d58848b3e5"
+ },
+ "Author/Raw/SM_Port5BeltIn.json": {
+  "archive": "art-001.zip",
+  "sha256": "d0e9abd2898d3e6150a86988bdb10d131ff6e6010b0bfb1c500517ad9a0f887e"
+ },
+ "Author/Raw/SM_Port5BeltOut.json": {
+  "archive": "art-001.zip",
+  "sha256": "e90e985f81e66d6fb8a7163914dfee0a5ee129177e74bd525585f5afa2206fad"
+ },
+ "Author/Raw/SM_Port5Collar.json": {
+  "archive": "art-001.zip",
+  "sha256": "7c7f729974f30091061dc504bad382748b2d45d640115466103fc088ad630a7b"
+ },
+ "Author/Raw/SM_Port5Lining.json": {
+  "archive": "art-001.zip",
+  "sha256": "608d4c0488c2f3aefe7e39bffb0469e0e2345b972fa4b95e61437719c9d07fb5"
+ },
+ "Author/Raw/SM_Port5PipeIn.json": {
+  "archive": "art-001.zip",
+  "sha256": "bc43c2092c44e492b4a53021bbfa2c632b14c0e68fe1ee87ef58238e552cc0f7"
+ },
+ "Author/Raw/SM_Port5PipeOut.json": {
+  "archive": "art-001.zip",
+  "sha256": "3a3fe1df794efc4f3ce50560def600a74679eb1efe0106811a08317d52da49ae"
+ }
+}
