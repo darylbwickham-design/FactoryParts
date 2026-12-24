@@ -1,0 +1,25 @@
+{
+  "FileVersion": 3,
+  "Version": 6,
+  "VersionName": "0.4.1-dev",
+  "SemVersion": "0.4.1",
+  "FriendlyName": "Factory Parts",
+  "Description": "Reusable factory artwork and public contracts for factory mods.",
+  "CreatedBy": "LumiCon",
+  "GameVersion": ">=588266 <588267",
+  "CanContainContent": true,
+  "Modules": [
+    {
+      "Name": "FactoryParts",
+      "Type": "Runtime",
+      "LoadingPhase": "PostDefault"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "SML",
+      "Enabled": true,
+      "SemVersion": "^3.12.1"
+    }
+  ]
+}

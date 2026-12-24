@@ -1,0 +1,10 @@
+{
+  "FactoryParts.Finish.BenchPaint": "M_BenchPaint",
+  "FactoryParts.Finish.EarlyPaint": "MI_EarlyPaint",
+  "FactoryParts.Port.BeltIn": "SM_Port5BeltIn",
+  "FactoryParts.Port.BeltOut": "SM_Port5BeltOut",
+  "FactoryParts.Port.Collar": "SM_Port5Collar",
+  "FactoryParts.Port.Lining": "SM_Port5Lining",
+  "FactoryParts.Port.PipeIn": "SM_Port5PipeIn",
+  "FactoryParts.Port.PipeOut": "SM_Port5PipeOut"
+}

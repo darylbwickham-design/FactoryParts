@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Factory settings profile",
+  "type": "object",
+  "required": ["version", "settings"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": 1 },
+    "settings": {
+      "type": "array",
+      "maxItems": 128,
+      "description": "Use each registered setting ID once. Local settings and world or next-start settings belong in different profiles.",
+      "items": {
+        "type": "object",
+        "required": ["id", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "value": {
+            "type": "string",
+            "maxLength": 16384,
+            "description": "A value can contain a registered structured setting as a JSON string. Profiles are limited to 24000 characters total."
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "version": 1,
+      "settings": [
+        { "id": "FactorySounds.Muted", "value": "false" },
+        { "id": "FactorySounds.Gain", "value": "0.5" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "FileVersion": 3,
+  "Version": 4,
+  "VersionName": "0.3.1-dev",
+  "SemVersion": "0.3.1",
+  "GameVersion": ">=588266 <588267",
+  "EnabledByDefault": false,
+  "FriendlyName": "Factory Mods Industry example",
+  "Modules": [
+    {
+      "Name": "FactoryExampleIndustry",
+      "Type": "Runtime",
+      "LoadingPhase": "PostDefault"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "FactoryParts",
+      "Enabled": true,
+      "SemVersion": "^0.4.1"
+    },
+    {
+      "Name": "SML",
+      "Enabled": true,
+      "SemVersion": "^3.12.1"
+    },
+    {
+      "Name": "FactoryIndustry",
+      "Enabled": true,
+      "SemVersion": "^0.4.1"
+    }
+  ]
+}

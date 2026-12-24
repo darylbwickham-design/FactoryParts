@@ -1,0 +1,32 @@
+{
+  "FileVersion": 3,
+  "Version": 6,
+  "VersionName": "0.5.1-dev",
+  "SemVersion": "0.5.1",
+  "GameVersion": ">=588266 <588267",
+  "FriendlyName": "Outpost provider example",
+  "Modules": [
+    {
+      "Name": "OutpostExample",
+      "Type": "Runtime",
+      "LoadingPhase": "PostDefault"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "FactoryParts",
+      "Enabled": true,
+      "SemVersion": "^0.4.1"
+    },
+    {
+      "Name": "FactoryOutpost",
+      "Enabled": true,
+      "SemVersion": "^0.10.1"
+    },
+    {
+      "Name": "SML",
+      "Enabled": true,
+      "SemVersion": "^3.12.1"
+    }
+  ]
+}
