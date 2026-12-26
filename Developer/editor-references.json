@@ -1,0 +1,68 @@
+{
+  "/FactoryParts/Catalogue": [
+    "/FactoryParts/Works/MI_EarlyPaint",
+    "/FactoryParts/Works/M_BenchPaint",
+    "/FactoryParts/Works/M_Field6",
+    "/FactoryParts/Works/M_Port5Dark",
+    "/FactoryParts/Works/M_Port5Lamp",
+    "/FactoryParts/Works/M_PortFalloff",
+    "/FactoryParts/Works/M_PortVoid",
+    "/FactoryParts/Works/SM_Port5BeltIn",
+    "/FactoryParts/Works/SM_Port5BeltOut",
+    "/FactoryParts/Works/SM_Port5Collar",
+    "/FactoryParts/Works/SM_Port5Lining",
+    "/FactoryParts/Works/SM_Port5PipeIn",
+    "/FactoryParts/Works/SM_Port5PipeOut",
+    "/FactoryParts/Works/T_Earlyfinish",
+    "/FactoryParts/Works/T_Earlysurface",
+    "/FactoryParts/Works/T_Field6finish",
+    "/FactoryParts/Works/T_Field6normal",
+    "/FactoryParts/Works/T_Field6surface",
+    "/Script/FactoryParts"
+  ],
+  "/FactoryParts/Works/MI_EarlyPaint": [
+    "/FactoryParts/Works/M_Field6",
+    "/FactoryParts/Works/T_Earlyfinish",
+    "/FactoryParts/Works/T_Earlysurface"
+  ],
+  "/FactoryParts/Works/M_BenchPaint": [],
+  "/FactoryParts/Works/M_Field6": [
+    "/FactoryParts/Works/T_Field6finish",
+    "/FactoryParts/Works/T_Field6normal",
+    "/FactoryParts/Works/T_Field6surface"
+  ],
+  "/FactoryParts/Works/M_Port5Dark": [],
+  "/FactoryParts/Works/M_Port5Lamp": [],
+  "/FactoryParts/Works/M_PortFalloff": [],
+  "/FactoryParts/Works/M_PortVoid": [],
+  "/FactoryParts/Works/SM_Port5BeltIn": [
+    "/FactoryParts/Works/M_Port5Lamp",
+    "/Script/NavigationSystem"
+  ],
+  "/FactoryParts/Works/SM_Port5BeltOut": [
+    "/FactoryParts/Works/M_Port5Lamp",
+    "/Script/NavigationSystem"
+  ],
+  "/FactoryParts/Works/SM_Port5Collar": [
+    "/FactoryParts/Works/M_Port5Dark",
+    "/Script/NavigationSystem"
+  ],
+  "/FactoryParts/Works/SM_Port5Lining": [
+    "/FactoryParts/Works/M_PortFalloff",
+    "/FactoryParts/Works/M_PortVoid",
+    "/Script/NavigationSystem"
+  ],
+  "/FactoryParts/Works/SM_Port5PipeIn": [
+    "/FactoryParts/Works/M_Port5Lamp",
+    "/Script/NavigationSystem"
+  ],
+  "/FactoryParts/Works/SM_Port5PipeOut": [
+    "/FactoryParts/Works/M_Port5Lamp",
+    "/Script/NavigationSystem"
+  ],
+  "/FactoryParts/Works/T_Earlyfinish": [],
+  "/FactoryParts/Works/T_Earlysurface": [],
+  "/FactoryParts/Works/T_Field6finish": [],
+  "/FactoryParts/Works/T_Field6normal": [],
+  "/FactoryParts/Works/T_Field6surface": []
+}

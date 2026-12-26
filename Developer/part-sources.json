@@ -1,0 +1,167 @@
+{
+  "MI_EarlyPaint": {
+    "id": "FactoryParts.Finish.EarlyPaint",
+    "path": "/FactoryParts/Works/MI_EarlyPaint.MI_EarlyPaint",
+    "requires": [
+      "M_Field6",
+      "T_Earlyfinish",
+      "T_Earlysurface"
+    ],
+    "sourceChunk": "a7c12b6a17c744bcd822ba750d43f054851f99a7",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "fc2b43a7403df5a02d4eb7c7c4b772fca7b816e6f85d7e6a8828dd215abeeb03"
+  },
+  "M_BenchPaint": {
+    "id": "FactoryParts.Finish.BenchPaint",
+    "path": "/FactoryParts/Works/M_BenchPaint.M_BenchPaint",
+    "requires": [],
+    "sourceChunk": "22cc9b722458dc627c7c5c513ae2eb656a97c25c",
+    "sourceContainer": "HighwaterDrill",
+    "sourceSHA256": "827012d0e82aadacb737b652fcbce05f7a895e35a62b3b05ffd344470aac2d74"
+  },
+  "M_Field6": {
+    "id": "FactoryParts.Resource.M_Field6",
+    "path": "/FactoryParts/Works/M_Field6.M_Field6",
+    "requires": [
+      "T_Field6finish",
+      "T_Field6normal",
+      "T_Field6surface"
+    ],
+    "sourceChunk": "865ad5eac4d2a21cd13df102d2b5d92ad455b296",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "e5022203e321a2b6ee5dfc8f81457e3cc52870bc512d566d617d6165231ed764"
+  },
+  "M_Port5Dark": {
+    "id": "FactoryParts.Resource.M_Port5Dark",
+    "path": "/FactoryParts/Works/M_Port5Dark.M_Port5Dark",
+    "requires": [],
+    "sourceChunk": "da601d0be1d0da4ae6000e73f33081388a9dcf33",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "04a716e49519deff45adfc60304e57522894ecf39b4449b740e0566564f67486"
+  },
+  "M_Port5Lamp": {
+    "id": "FactoryParts.Resource.M_Port5Lamp",
+    "path": "/FactoryParts/Works/M_Port5Lamp.M_Port5Lamp",
+    "requires": [],
+    "sourceChunk": "d0b372edabae60c14cea6c0f2b2d9219e562c2f4",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "4b1a81a654a899c8cd762d32d5a1ee3c5442a327db518a2ac89b858d23e0dbc5"
+  },
+  "M_PortFalloff": {
+    "id": "FactoryParts.Resource.M_PortFalloff",
+    "path": "/FactoryParts/Works/M_PortFalloff.M_PortFalloff",
+    "requires": [],
+    "sourceChunk": "65d0b59f194d77f39f92ecbdc348af0b8bdfd05f",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "e167fd6a50239dde1e37c68b7d25cf9c4fb153c00c52f44a6c7a785157061c4b"
+  },
+  "M_PortVoid": {
+    "id": "FactoryParts.Resource.M_PortVoid",
+    "path": "/FactoryParts/Works/M_PortVoid.M_PortVoid",
+    "requires": [],
+    "sourceChunk": "462a387626ee259785ff9ce2956493402375bdb7",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "d907b606e28d47868d4f017169f93abda94f838aebd113b2af6e72a991a2c874"
+  },
+  "SM_Port5BeltIn": {
+    "id": "FactoryParts.Port.BeltIn",
+    "path": "/FactoryParts/Works/SM_Port5BeltIn.SM_Port5BeltIn",
+    "requires": [
+      "M_Port5Lamp"
+    ],
+    "sourceChunk": "abf550ece572a01d6b454454af076ad65ab8dd70",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "464829a6aaac527d6e1705f0a475acc68d17201ea525063dbea8acb08baaf207"
+  },
+  "SM_Port5BeltOut": {
+    "id": "FactoryParts.Port.BeltOut",
+    "path": "/FactoryParts/Works/SM_Port5BeltOut.SM_Port5BeltOut",
+    "requires": [
+      "M_Port5Lamp"
+    ],
+    "sourceChunk": "d55852052170083e0ec4d1ab55924171c6ae38d9",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "df62efd12b0bdeee3c32c0041a343456924f79dfe3d96359bf44f7357139d6e6"
+  },
+  "SM_Port5Collar": {
+    "id": "FactoryParts.Port.Collar",
+    "path": "/FactoryParts/Works/SM_Port5Collar.SM_Port5Collar",
+    "requires": [
+      "M_Port5Dark"
+    ],
+    "sourceChunk": "2d8fe9814149639f290f986d4df3c1840061e34d",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "e4e27f3033d73612114d0d25381bfcc693efb3a4f5c73fd313dd8e7787a6ed2e"
+  },
+  "SM_Port5Lining": {
+    "id": "FactoryParts.Port.Lining",
+    "path": "/FactoryParts/Works/SM_Port5Lining.SM_Port5Lining",
+    "requires": [
+      "M_PortFalloff",
+      "M_PortVoid"
+    ],
+    "sourceChunk": "e6b4d4138cd788af4654da2df1d8d0aeecf9c597",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "3d02d9279c979b6f294b91d3c11178dde52513ee4f6d9fb41ed88ae3e23ff06b"
+  },
+  "SM_Port5PipeIn": {
+    "id": "FactoryParts.Port.PipeIn",
+    "path": "/FactoryParts/Works/SM_Port5PipeIn.SM_Port5PipeIn",
+    "requires": [
+      "M_Port5Lamp"
+    ],
+    "sourceChunk": "34052a1a336253109db015216500c5db48447690",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "b92b3cf91582ad5a84fd4c8f321fcfbfa40be88aa2dd1fb33c650a6d4820ce2e"
+  },
+  "SM_Port5PipeOut": {
+    "id": "FactoryParts.Port.PipeOut",
+    "path": "/FactoryParts/Works/SM_Port5PipeOut.SM_Port5PipeOut",
+    "requires": [
+      "M_Port5Lamp"
+    ],
+    "sourceChunk": "fd0b77fe2235bf00b4435f6232dfce173bd0e6b0",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "b9db26ac6fff7650e4c8f6c51d74454ec85fabcc1848fd6f4e566c13b431d0f9"
+  },
+  "T_Earlyfinish": {
+    "id": "FactoryParts.Resource.T_Earlyfinish",
+    "path": "/FactoryParts/Works/T_Earlyfinish.T_Earlyfinish",
+    "requires": [],
+    "sourceChunk": "e9ae60abb93d506e053ca41ff43ffedf0c7b1fa3",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "2dde28b0fe455891a39928195baccc1ae8ed987c5cd5d292e71807bab342422b"
+  },
+  "T_Earlysurface": {
+    "id": "FactoryParts.Resource.T_Earlysurface",
+    "path": "/FactoryParts/Works/T_Earlysurface.T_Earlysurface",
+    "requires": [],
+    "sourceChunk": "02b69190dd3f97ae57fb3166975caa6afdd68349",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "c7796d36f681674bbf29cf194ad33816290666a8852c2d5e05c7ce40a7eff039"
+  },
+  "T_Field6finish": {
+    "id": "FactoryParts.Resource.T_Field6finish",
+    "path": "/FactoryParts/Works/T_Field6finish.T_Field6finish",
+    "requires": [],
+    "sourceChunk": "5acd09ff15c607239bb01dd30336311bf8cb71e4",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "b7f5c6b1f9993eebccc410d7dc56e187710d59f69cf3c6ce1431a7d88b801fad"
+  },
+  "T_Field6normal": {
+    "id": "FactoryParts.Resource.T_Field6normal",
+    "path": "/FactoryParts/Works/T_Field6normal.T_Field6normal",
+    "requires": [],
+    "sourceChunk": "ca49e9c2dfaf9915d149d038f538769fb6dd82fa",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "12964af0e9b2ceb777c6f52428ba8f264a8e5d771161e05be335f15a232a6902"
+  },
+  "T_Field6surface": {
+    "id": "FactoryParts.Resource.T_Field6surface",
+    "path": "/FactoryParts/Works/T_Field6surface.T_Field6surface",
+    "requires": [],
+    "sourceChunk": "c48ee5923313874501b08dc46ce53ad635504f89",
+    "sourceContainer": "HighwaterWorkshop",
+    "sourceSHA256": "81a06681a2e75e85a48c6c3eb5a83e3bb70dc844ad566a1f92bd315bb5094417"
+  }
+}
