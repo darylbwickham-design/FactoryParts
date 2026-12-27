@@ -1,14 +1,20 @@
 # Factory Parts
 
-Factory Parts supplies shared fittings, finishes and native and Blueprint contracts. The module starts without registering gameplay. Its catalogue and artwork load on request.
+Factory Parts 0.4.1-dev supplies 532 native inventory descriptors, their original icons and meshes, shared fittings, finishes and integration contracts. Installing it with SML leaves vanilla recipes, machines, unlocks and menus alone. Recipe authors select classes, quantities, producers, timing and progression. No campaign or equipment plugin is required.
 
-## Catalogue
+## Using an item
+
+Read the [developer wiki](https://github.com/darylbwickham-design/FactoryParts/wiki) and [machine-readable catalogue](Developer/items.json). Look up `FactoryParts.Material.Gear` with `UFactoryItemLibrary::FindItem` or select `/Script/FactoryParts.FPMaterial_Gear` as the descriptor class in your FGRecipe. For native code include `FactoryItems.h` and use `UFPMaterial_Gear::StaticClass()`. These are three ways to select one item. The class defaults retain their artwork. Use the [independent PartsLab plugin](Developer/PartsLab) in a separate SDK Mods directory to try a complete recipe chain. See [verification](Developer/Verification.md). Pin API 1.1 by commit as old checkouts carry the same plugin version.
+
+The project owner confirms that the original Factory Parts artwork is theirs and grants permission to use it. This supersedes the earlier private-testing note on the recovered catalogue. No rights to other parties' work or game assets are granted. Stock descriptor references resolve in the game.
+
+## Fitting and finish catalogue
 
 Explicitly load `/FactoryParts/Catalogue.Catalogue` when needed. Pass it and any opted-in developer catalogues to `UFactoryPartCatalogue::FindPart`. Pass `standard` as the variant for the shipped fittings and finishes. Define a new catalogue with your own provider and stable namespaced IDs. An extension can supply a distinct variant for an existing ID. Duplicate ID and variant pairs from separate catalogues fail the lookup.
 
 The result carries a soft asset reference. Request the asset through Unreal's streaming manager and keep it alive as long as your component or UI uses it. Resolve `RequiredParts` through the same catalogues. Bounds, pivots and socket transforms use local centimetres with positive X forward. The meshes keep their recovered pivots and material slots. Geometry with a different mating frame needs its own compatible definition.
 
-The shared fittings include the belt and pipe pieces, collar and lining. The lining preserves the Void and Falloff material order. The two finishes are Bench Paint and Early Paint. The build's part sources and registry report record the stable IDs, original payload selection and authored asset dependencies. The recovered artwork is for private testing. Request the owner's permission before redistributing it.
+The shared fittings include the belt and pipe pieces, collar and lining. The lining preserves the Void and Falloff material order. The two finishes are Bench Paint and Early Paint. The build's part sources and registry report record the stable IDs, original payload selection and authored asset dependencies.
 
 ## Contracts
 

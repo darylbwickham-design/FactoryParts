@@ -46,7 +46,7 @@ def main():
         part.set_editor_property("asset", asset)
         part.set_editor_property("required_parts", [records[key]["id"] for key in record["requires"]])
         part.set_editor_property("source_sha256", record["sourceSHA256"])
-        part.set_editor_property("redistribution", "Private testing only. Request permission for redistribution.")
+        part.set_editor_property("redistribution", "The owner permits use of the original Factory Parts artwork. See README.md.")
         if isinstance(asset, ue.StaticMesh):
             bounds = asset.get_bounding_box()
             part.set_editor_property("local_bounds", bounds)

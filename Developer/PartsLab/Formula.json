@@ -1,0 +1,8 @@
+[
+  {
+    "Name": "Gear",
+    "Ingredients": [{"Id":"FactoryParts.Material.Iron","Amount":2}],
+    "Products": [{"Id":"FactoryParts.Material.Gear","Amount":1}],
+    "Seconds": 8
+  }
+]

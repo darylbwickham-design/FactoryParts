@@ -1,0 +1,15 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "1.0.0",
+  "SemVersion": "1.0.0",
+  "FriendlyName": "Parts Lab",
+  "GameVersion": ">=588266 <588267",
+  "CanContainContent": false,
+  "EnabledByDefault": true,
+  "Modules": [{"Name":"PartsLab","Type":"Runtime","LoadingPhase":"PostDefault"}],
+  "Plugins": [
+    {"Name":"SML","Enabled":true,"SemVersion":"^3.12.1"},
+    {"Name":"FactoryParts","Enabled":true,"SemVersion":"^0.4.1"}
+  ]
+}
