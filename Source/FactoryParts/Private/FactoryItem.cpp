@@ -3,7 +3,6 @@
 #include "FactoryItems.h"
 #include "Engine/Texture2D.h"
 #include "Engine/StaticMesh.h"
-#include "Misc/PackageName.h"
 
 namespace
 {
@@ -16,8 +15,32 @@ namespace
     {
         const FString Asset = FString(Prefix) + Key;
         const FString Package = TEXT("/FactoryParts/Works/") + Asset;
-        if (!FPackageName::DoesPackageExist(Package)) return nullptr;
         return LoadObject<T>(nullptr, *(Package + TEXT(".") + Asset));
+    }
+
+    FColor ProcessColor(const FString& Key, EResourceForm Form)
+    {
+        if (Key.Contains(TEXT("SmelterGas"))) return FColor(192,199,78);
+        if (Key.Contains(TEXT("Coolant"))) return FColor(38,215,184);
+        if (Key.Contains(TEXT("iron"))) return FColor(246,80,15);
+        if (Key.StartsWith(TEXT("P_V3_DP")))
+        {
+            if (Key.Contains(TEXT("Water")))
+            {
+                if (Key.Contains(TEXT("Waste"))) return FColor(106,126,92);
+                if (Key.Contains(TEXT("Warm"))) return FColor(83,186,179);
+                return FColor(60,145,220);
+            }
+            if (Key.Contains(TEXT("Sludge")) || Key.Contains(TEXT("BlackLiquor"))) return FColor(84,66,54);
+            if (Key.Contains(TEXT("Glass"))) return FColor(255,121,34);
+            if (Key.Contains(TEXT("Oil"))) return Key.Contains(TEXT("Vegetable")) ? FColor(222,198,61) : FColor(111,77,41);
+            if (Key.Contains(TEXT("Brine"))) return FColor(80,169,161);
+            if (Key.Contains(TEXT("Oxygen"))) return FColor(96,173,235);
+            if (Key.Contains(TEXT("Nitrogen"))) return FColor(139,115,199);
+            if (Key.Contains(TEXT("Chlorine"))) return FColor(181,210,52);
+            if (Key.Contains(TEXT("Steam")) || Key.Contains(TEXT("Air"))) return FColor(202,218,233);
+        }
+        return Form == EResourceForm::RF_GAS ? FColor(198,177,141) : FColor(218,175,65);
     }
 }
 
@@ -38,34 +61,31 @@ void UFactoryItem::InitializeItem(const FFactoryItemDefinition& D)
     mCanBeDiscarded = true;
     UpdateCachedStackSize();
 
-    // Stock references remain in the game. An authorized private cook can
-    // include the recovered pair under this plugin's own mount.
+    // Share the stock category and product fluid properties only. Distinct
+    // inventory identities must keep their own icons and conveyor meshes.
     UClass* Peer = LoadClass<UFGItemDescriptor>(nullptr, D.Peer);
     if (Peer)
     {
         mCategory = GetCategory(Peer);
-        mSmallIcon = GetSmallIcon(Peer);
-        mPersistentBigIcon = mSmallIcon;
-        mConveyorMesh = GetItemMesh(Peer);
+        if (D.Form != EResourceForm::RF_SOLID)
+        {
+            const auto* Stock = Peer->GetDefaultObject<UFGItemDescriptor>();
+            if (FString(D.Art).StartsWith(TEXT("P_V3_OT_")))
+            {
+                mFluidColor = Stock->FluidColor();
+                mGasColor = Stock->GasColor();
+                mGasType = Stock->GasType();
+            }
+            else mFluidColor = mGasColor = ProcessColor(D.Art, D.Form);
+        }
     }
-    if (auto* Icon = LoadLocalArt<UTexture2D>(TEXT("I_"), D.Art))
-    {
-        mSmallIcon = mPersistentBigIcon = Icon;
-    }
-    if (auto* Mesh = LoadLocalArt<UStaticMesh>(TEXT("SM_"), D.Art))
-    {
-        mConveyorMesh = Mesh;
-    }
-    if (D.Form != EResourceForm::RF_SOLID)
-    {
-        mFluidColor = mGasColor = D.Form == EResourceForm::RF_GAS
-            ? FColor(198,177,141) : FColor(218,175,65);
-    }
+    mSmallIcon = mPersistentBigIcon = LoadLocalArt<UTexture2D>(TEXT("I_"), D.Art);
+    mConveyorMesh = LoadLocalArt<UStaticMesh>(TEXT("SM_"), D.Art);
 }
 
 bool UFactoryItem::HasPresentation() const
 {
-    return mSmallIcon && mPersistentBigIcon && (mForm != EResourceForm::RF_SOLID || mConveyorMesh);
+    return mSmallIcon && mPersistentBigIcon && mConveyorMesh;
 }
 
 #include "ItemConstructors.inl"

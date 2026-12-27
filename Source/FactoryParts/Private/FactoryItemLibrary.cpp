@@ -1,6 +1,5 @@
 #include "FactoryItemLibrary.h"
 #include "FactoryItemDefinition.h"
-#include "Misc/PackageName.h"
 
 namespace FactoryPartsItems
 {
@@ -111,7 +110,13 @@ namespace FactoryPartsItems
 
     const FFactoryItemInfo* Lookup(FName Id, const FIndex& Extra, FString& Error)
     {
-        if (const int32* Index = Base().Keys.Find(Id)) return &Base().Items[*Index];
+        if (const int32* Index = Base().Keys.Find(Id))
+        {
+            const auto& Row = Base().Items[*Index];
+            if (Row.Descriptor && Row.Descriptor->GetDefaultObject<UFactoryItem>()->HasPresentation()) return &Row;
+            Error = TEXT("Missing built-in descriptor or artwork: ") + Id.ToString();
+            return nullptr;
+        }
         if (const int32* Index = Extra.Keys.Find(Id)) return &Extra.Items[*Index];
         Error = TEXT("Unknown item: ") + Id.ToString();
         return nullptr;
