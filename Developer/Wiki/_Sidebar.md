@@ -1,0 +1,10 @@
+[Factory Parts API 1.1](Home)
+
+* [Quick setup](Setup)
+* [Item catalogue](Catalogue)
+* [Blueprint and C++ recipes](Recipes)
+* [Data and extensions](Data)
+* [API reference](Reference)
+* [Campaign migration](Integration)
+* [Shared contracts](Contracts)
+* [Testing](Verification)
