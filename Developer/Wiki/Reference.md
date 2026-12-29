@@ -1,4 +1,4 @@
-[Home](Home) · [Public API header](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Source/FactoryParts/Public/FactoryItemLibrary.h) · [Implementation](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Source/FactoryParts/Private/FactoryItemLibrary.cpp) · [Shared contracts](Contracts)
+[Home](Home) · [Public API header](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Source/FactoryParts/Public/FactoryItemLibrary.h) · [Implementation](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Source/FactoryParts/Private/FactoryItemLibrary.cpp) · [Shared contracts](Contracts)
 
 ## UFactoryItemLibrary
 
@@ -21,7 +21,7 @@ The C++ order for all three lookups is input, output by reference, error string 
 | FFactoryItemQuantity | FName Id, int32 Amount (1). Blueprint-editable. Uses native FItemAmount units, including the game's fluid conversion. |
 | FFactoryItemEntry | FName Id and TSubclassOf<UFGItemDescriptor> Descriptor. A concrete class owned by the extension. |
 | UFactoryItemExtension | UDataAsset with FName Plugin, int32 Schema, ApiMajor, MinApiMinor, ContentRevision (all default 1) and Items array of FFactoryItemEntry. [Validation](Data). |
-| UFactoryItem | Abstract UFGItemDescriptor. HasPresentation() checks both icons and mesh. [Concrete public classes](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Source/FactoryParts/Public/FactoryItems.h) are final. Derive a new item from UFGItemDescriptor. |
+| UFactoryItem | Abstract UFGItemDescriptor. HasPresentation() checks both icons and mesh. [Concrete public classes](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Source/FactoryParts/Public/FactoryItems.h) are final. Derive a new item from UFGItemDescriptor. |
 
 IDs are FNames, compared case-insensitively. Use canonical spelling for persistence. Plugin version, API version, schema, content revision and the separate world-plan contract are different compatibility checks. An API call compiled against missing exports cannot run on an old binary. Pin matching revisions and verify before starting the world.
 

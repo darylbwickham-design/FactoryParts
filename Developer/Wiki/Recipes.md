@@ -1,4 +1,4 @@
-[Setup](Setup) · [Full example source](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Developer/PartsLab/Source/PartsLab/Private/PartsLab.cpp) · [Class declarations](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Developer/PartsLab/Source/PartsLab/Private/PartsLab.h)
+[Setup](Setup) · [Full example source](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Developer/PartsLab/Source/PartsLab/Private/PartsLab.cpp) · [Class declarations](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Developer/PartsLab/Source/PartsLab/Private/PartsLab.h)
 
 ## Make a Gear from two Iron Billets
 

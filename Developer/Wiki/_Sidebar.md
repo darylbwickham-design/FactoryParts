@@ -1,6 +1,7 @@
 [Factory Parts API 1.1](Home)
 
 * [Quick setup](Setup)
+* [Changes in 0.4.2](Changes)
 * [Item catalogue](Catalogue)
 * [Blueprint and C++ recipes](Recipes)
 * [Data and extensions](Data)

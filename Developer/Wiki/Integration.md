@@ -1,4 +1,4 @@
-[Home](Home) · [Item mapping](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Developer/items.json) · [Industry 1.1](https://github.com/darylbwickham-design/FactoryIndustry/wiki) · [Outpost 1.1](https://github.com/darylbwickham-design/FactoryOutpost/wiki)
+[Home](Home) · [Item mapping](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Developer/items.json) · [Industry 1.1](https://github.com/darylbwickham-design/FactoryIndustry/wiki) · [Outpost 1.1](https://github.com/darylbwickham-design/FactoryOutpost/wiki)
 
 ## Use exactly the same IDs in a campaign
 
@@ -26,7 +26,7 @@ For an Industry 1.1 profile, the consumer keeps its own cooked FGRecipe, FGSchem
 
 ## Highwater handoff
 
-The current combined 8.7.13 campaign still declares its own native classes. Loading both plugins creates separate inventory identities. No redirects, node swaps or recipe reassignments run in Parts.
+The original combined 8.7.13 snapshot used separate native inventory classes. Migrating consumers can resolve existing keys at runtime. The checklist covers both states. Update any exact 0.4.1 dependency before loading the 0.4.2 build. In the combined source checkout, run `node Tools/check-consumers.cjs` from FactoryParts to check references. The checker reads the Campaign table and, where present, the older Industry table. It does not prove runtime activation. No redirects, node swaps or recipe reassignments run in Parts.
 
 1. At the consumer's binding preparation step replace the material/product class values from CampaignRecipeBindings.inl with FindItem using the existing full alias as key. Keep equipment, vanilla and producer lookups intact. All 438 materials and 54 bound products have exact aliases. Fail preparation with the offending ID if any required lookup fails.
 2. Move the other 40 product references and the product replacement map in WorksCatalog.cpp using the canonical Product IDs and the legacy column. Update every related cost, reward, manual recipe, order, filter and inventory comparison together. Never mix one old input class with a newly resolved output class for the same stock. Remove redundant Highwater stock CDO setup only after auditing those callers. The special Outpost Kit, building descriptors and distributions stay with their owners.

@@ -1,4 +1,4 @@
-[Home](Home) · [Machine-readable catalogue](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Developer/items.json) · [Native declarations](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Source/FactoryParts/Public/FactoryItems.h)
+[Home](Home) · [Machine-readable catalogue](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Developer/items.json) · [Native declarations](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Source/FactoryParts/Public/FactoryItems.h)
 
 ## Browse 532 items
 
@@ -27,4 +27,4 @@ For Gear, `FactoryParts.Material.Gear` is the API ID. `FactoryIndustry.Material.
 
 In the JSON, legacy records the old campaign class for migration planning. peer is a stock class reference for defaults, never a replacement ingredient. art is the suffix of `/FactoryParts/Works/I_P_V3_Gear.I_P_V3_Gear` and `/FactoryParts/Works/SM_P_V3_Gear.SM_P_V3_Gear` after I_ or SM_. Optional energy and radiation fields default to zero. Stack and form use the suffixes of EStackSize and EResourceForm. Query actual stack count through UFGItemDescriptor::GetStackSize.
 
-The project owner confirms permission to use the original Parts artwork. No game assets are redistributed. [Checksums](https://github.com/darylbwickham-design/FactoryParts/blob/156dea5f0d7e3e5a09602a90f57daeec53f1bca4/Developer/item-art-sha256.json) cover all 1,072 item art packages and dependencies. Four are shared with the older fittings. Keep the catalogue, source and cook together.
+The project owner confirms permission to use the original Parts artwork. No game assets are redistributed. [Checksums](https://github.com/darylbwickham-design/FactoryParts/blob/0b0ab08d09c7c8d9373675a423b8c97e4ed3cc41/Developer/item-art-sha256.json) cover all 1,072 item art packages and dependencies. Four are shared with the older fittings. Keep the catalogue, source and cook together.
