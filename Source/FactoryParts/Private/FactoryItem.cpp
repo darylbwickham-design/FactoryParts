@@ -3,6 +3,7 @@
 #include "FactoryItems.h"
 #include "Engine/Texture2D.h"
 #include "Engine/StaticMesh.h"
+#include "ProfilingDebugging/CpuProfilerTrace.h"
 
 namespace
 {
@@ -16,6 +17,21 @@ namespace
         const FString Asset = FString(Prefix) + Key;
         const FString Package = TEXT("/FactoryParts/Works/") + Asset;
         return LoadObject<T>(nullptr, *(Package + TEXT(".") + Asset));
+    }
+
+    UClass* StockPeer(const TCHAR* Path)
+    {
+        // Many defaults share a peer. Cache only successful, live class lookups.
+        // Never retain stock packages or world state on behalf of this cache.
+        if (!IsInGameThread()) return LoadClass<UFGItemDescriptor>(nullptr, Path);
+        static TMap<FString, TWeakObjectPtr<UClass>> Peers;
+        const FString Key(Path);
+        if (const auto* Entry = Peers.Find(Key))
+            if (UClass* Cached = Entry->Get(); Cached && !Cached->HasAnyClassFlags(CLASS_NewerVersionExists))
+                return Cached;
+        UClass* Loaded = LoadClass<UFGItemDescriptor>(nullptr, Path);
+        if (Loaded) Peers.Add(Key, TWeakObjectPtr<UClass>(Loaded));
+        return Loaded;
     }
 
     FColor ProcessColor(const FString& Key, EResourceForm Form)
@@ -51,6 +67,7 @@ TConstArrayView<FFactoryItemDefinition> FactoryItemDefinitions()
 
 void UFactoryItem::InitializeItem(const FFactoryItemDefinition& D)
 {
+    TRACE_CPUPROFILER_EVENT_SCOPE(FactoryParts_InitializeItem);
     mUseDisplayNameAndDescription = true;
     mDisplayName = FText::FromString(D.Title);
     mDescription = FText::FromString(D.Details);
@@ -63,7 +80,7 @@ void UFactoryItem::InitializeItem(const FFactoryItemDefinition& D)
 
     // Share the stock category and product fluid properties only. Distinct
     // inventory identities must keep their own icons and conveyor meshes.
-    UClass* Peer = LoadClass<UFGItemDescriptor>(nullptr, D.Peer);
+    UClass* Peer = StockPeer(D.Peer);
     if (Peer)
     {
         mCategory = GetCategory(Peer);
@@ -79,8 +96,13 @@ void UFactoryItem::InitializeItem(const FFactoryItemDefinition& D)
             else mFluidColor = mGasColor = ProcessColor(D.Art, D.Form);
         }
     }
-    mSmallIcon = mPersistentBigIcon = LoadLocalArt<UTexture2D>(TEXT("I_"), D.Art);
-    mConveyorMesh = LoadLocalArt<UStaticMesh>(TEXT("SM_"), D.Art);
+    // Native static getters can read these fields directly before a library lookup.
+    // Defer neither field past construction for direct-class recipe consumers.
+    {
+        TRACE_CPUPROFILER_EVENT_SCOPE(FactoryParts_LoadPresentation);
+        mSmallIcon = mPersistentBigIcon = LoadLocalArt<UTexture2D>(TEXT("I_"), D.Art);
+        mConveyorMesh = LoadLocalArt<UStaticMesh>(TEXT("SM_"), D.Art);
+    }
 }
 
 bool UFactoryItem::HasPresentation() const

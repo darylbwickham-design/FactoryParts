@@ -20,6 +20,15 @@
 
 namespace
 {
+int32 NextSettingsRequest()
+{
+    // Replies resolve the currently open widget. Do not reuse the previous
+    // widget's request numbers when the user closes and immediately reopens it.
+    static int32 Serial = 0;
+    Serial = Serial == MAX_int32 ? 1 : Serial + 1;
+    return Serial;
+}
+
 UFactorySettingsWidget* ActiveSettings(APlayerController* Player)
 {
     TArray<UUserWidget*> Widgets;
@@ -76,8 +85,15 @@ void UFactorySettingsRemote::ServerSnapshot_Implementation(int32 Request)
 {
     auto* Player = GetOwnerPlayerController();
     auto* Settings = FindSettings(Player);
-    const FString Profile = Settings ? Settings->ExportProfile(Player, false) : FString();
-    ClientResult(Request, Profile, {}, Profile.IsEmpty() ? TEXT("Only the host or a server administrator can read world settings.") : TEXT(""));
+    TArray<FString> Pages;
+    FString Error = TEXT("World settings are unavailable.");
+    if (!Settings || !Settings->ExportProfilePages(Player, false, Pages, Error))
+    {
+        ClientResult(Request, {}, {}, Error, false, false);
+        return;
+    }
+    for (int32 Index = 0; Index < Pages.Num(); ++Index)
+        ClientResult(Request, Pages[Index], {}, {}, true, Index + 1 < Pages.Num());
 }
 
 void UFactorySettingsRemote::ServerPreview_Implementation(int32 Request, const FString& Profile)
@@ -85,8 +101,8 @@ void UFactorySettingsRemote::ServerPreview_Implementation(int32 Request, const F
     auto* Player = GetOwnerPlayerController();
     auto* Settings = FindSettings(Player);
     FString Canonical, Baseline, Result = TEXT("World settings are unavailable.");
-    if (Settings) Settings->PreviewProfile(Player, false, Profile, Canonical, Baseline, Result);
-    ClientResult(Request, Canonical, Baseline, Result);
+    const bool bSuccess = Settings && Settings->PreviewProfile(Player, false, Profile, Canonical, Baseline, Result);
+    ClientResult(Request, Canonical, Baseline, Result, bSuccess, false);
 }
 
 void UFactorySettingsRemote::ServerApply_Implementation(int32 Request, const FString& Profile, const FString& Baseline)
@@ -94,17 +110,19 @@ void UFactorySettingsRemote::ServerApply_Implementation(int32 Request, const FSt
     auto* Player = GetOwnerPlayerController();
     auto* Settings = FindSettings(Player);
     FString Result = TEXT("World settings are unavailable.");
-    if (Settings && Profile.Len() <= UFactorySettings::MaxProfileLength &&
-        Baseline.Len() <= UFactorySettings::MaxProfileLength)
-        Settings->ApplyProfile(Player, false, Profile, Baseline, Result);
-    ClientResult(Request, Settings ? Settings->ExportProfile(Player, false) : FString(), {}, Result);
+    bool bSuccess = false;
+    if (Profile.Len() > UFactorySettings::MaxProfileLength || Baseline.Len() > UFactorySettings::MaxProfileLength)
+        Result = TEXT("Settings exceed the profile limit. Preview a smaller draft.");
+    else if (Settings)
+        bSuccess = Settings->ApplyProfile(Player, false, Profile, Baseline, Result);
+    ClientResult(Request, {}, {}, Result, bSuccess, false);
 }
 
 void UFactorySettingsRemote::ClientResult_Implementation(int32 Request, const FString& Profile,
-    const FString& Baseline, const FString& Status)
+    const FString& Baseline, const FString& Status, bool bSuccess, bool bMore)
 {
     if (auto* Widget = ActiveSettings(GetOwnerPlayerController()))
-        Widget->RemoteResult(Request, Profile, Baseline, Status);
+        Widget->RemoteResult(Request, Profile, Baseline, Status, bSuccess, bMore);
 }
 
 void UFactorySettingsWidget::InitializeSearch(const FString& Search)
@@ -183,7 +201,7 @@ TSharedRef<SWidget> UFactorySettingsWidget::RebuildWidget()
     Body->AddChild(DraftBox);
     auto* ProfileButtons = WidgetTree->ConstructWidget<UHorizontalBox>();
     Body->AddChild(ProfileButtons);
-    Button(ProfileButtons, TEXT("Copy current profile"))->OnClicked.AddDynamic(this, &UFactorySettingsWidget::Export);
+    Button(ProfileButtons, TEXT("Copy profile page"))->OnClicked.AddDynamic(this, &UFactorySettingsWidget::Export);
     Button(ProfileButtons, TEXT("Preview"))->OnClicked.AddDynamic(this, &UFactorySettingsWidget::Preview);
     Button(ProfileButtons, TEXT("Apply preview"))->OnClicked.AddDynamic(this, &UFactorySettingsWidget::Apply);
     Button(ProfileButtons, TEXT("Close"))->OnClicked.AddDynamic(this, &UFactorySettingsWidget::Close);
@@ -233,6 +251,7 @@ UFactorySettingsRemote* UFactorySettingsWidget::Transport() const
 void UFactorySettingsWidget::ScopeChanged(FString Selection, ESelectInfo::Type Method)
 {
     bLocal = Selection == TEXT("Local preferences");
+    SetStatus({});
     LoadProfile();
 }
 
@@ -249,7 +268,7 @@ void UFactorySettingsWidget::FilterChanged(const FText& Text)
         {
             const auto& Field = Pair.Value;
             if ((Field.Scope == EFactorySettingScope::Local) != bLocal) continue;
-            const FString Display = Field.Section + TEXT(" / ") + Field.Label;
+            const FString Display = Field.Section + TEXT(" / ") + Field.Label + TEXT(" [") + Pair.Key.ToString() + TEXT("]");
             if (!Query.IsEmpty() && !Display.Contains(Query) && !Field.Help.Contains(Query)) continue;
             Options.Add(Display, Pair.Key);
         }
@@ -283,16 +302,23 @@ void UFactorySettingsWidget::FieldChanged(FString Selection, ESelectInfo::Type M
 }
 
 void UFactorySettingsWidget::SetStatus(const FString& Text) { StatusText->SetText(FText::FromString(Text)); }
-void UFactorySettingsWidget::SetDraft(const FString& Text) { DraftBox->SetText(FText::FromString(Text)); }
+void UFactorySettingsWidget::SetDraft(const FString& Text)
+{
+    DraftBox->SetText(FText::FromString(Text));
+    DraftChanged(DraftBox->GetText());
+}
 void UFactorySettingsWidget::DraftChanged(const FText& Text)
 {
     Candidate.Reset();
     Prior.Reset();
-    ExpectedRequest = 0;
+    if (Pending != ERequest::Snapshot) ExpectedRequest = 0;
 }
 
 void UFactorySettingsWidget::LoadProfile()
 {
+    ExpectedRequest = 0;
+    Snapshot.Reset();
+    CopyPage = 0;
     Current.Reset();
     SetDraft(UFactorySettings::Encode({}));
     FilterChanged(SearchBox->GetText());
@@ -301,34 +327,60 @@ void UFactorySettingsWidget::LoadProfile()
     if (bLocal || UFactorySettings::CanManageWorld(GetOwningPlayer()))
     {
         FString Error;
-        UFactorySettings::Decode(Service->ExportProfile(GetOwningPlayer(), bLocal), Current, Error);
-        FieldChanged(FieldBox->GetSelectedOption(), ESelectInfo::Direct);
-        SetStatus(Error);
+        if (Service->ExportProfilePages(GetOwningPlayer(), bLocal, Snapshot, Error)) ReadSnapshot(Snapshot);
+        else SetStatus(Error);
     }
     else if (auto* Remote = Transport())
     {
         Pending = ERequest::Snapshot;
-        ExpectedRequest = ++RequestId;
+        ExpectedRequest = NextSettingsRequest();
         Remote->ServerSnapshot(ExpectedRequest);
     }
     else SetStatus(TEXT("World settings are unavailable from this client."));
 }
 
-void UFactorySettingsWidget::RemoteResult(int32 Request, const FString& Profile, const FString& Baseline, const FString& Status)
+void UFactorySettingsWidget::ReadSnapshot(const TArray<FString>& Pages)
 {
-    if (ExpectedRequest == 0 || ExpectedRequest != Request) return;
+    TMap<FString, FString> Combined;
+    for (const auto& Page : Pages)
+    {
+        TMap<FString, FString> Values;
+        FString Error;
+        if (!UFactorySettings::Decode(Page, Values, Error)) { SetStatus(Error); return; }
+        Combined.Append(MoveTemp(Values));
+    }
+    Current = MoveTemp(Combined);
+    FieldChanged(FieldBox->GetSelectedOption(), ESelectInfo::Direct);
+    if (Pages.Num() > 1)
+        SetStatus(FString::Printf(TEXT("Current settings span %d pages. Copy pages in sequence and preview each separately."), Pages.Num()));
+}
+
+void UFactorySettingsWidget::RemoteResult(int32 Request, const FString& Profile, const FString& Baseline,
+    const FString& Status, bool bSuccess, bool bMore)
+{
+    using FactoryProfileRules::EReply;
+    const auto Action = FactoryProfileRules::Reply(ExpectedRequest, Request, Pending, bSuccess, bMore);
+    if (Action == EReply::Ignore) return;
+    if (Action == EReply::MorePages || Action == EReply::ReadPages)
+    {
+        Snapshot.Add(Profile);
+        if (Action == EReply::MorePages) return;
+        ExpectedRequest = 0;
+        ReadSnapshot(Snapshot);
+        return;
+    }
     ExpectedRequest = 0;
     SetStatus(Status);
-    if (Pending == ERequest::Preview)
+    Candidate.Reset();
+    Prior.Reset();
+    if (Action == EReply::Error) return;
+    if (Action == EReply::SavePreview)
     {
         Candidate = Profile;
         Prior = Baseline;
         return;
     }
-    FString Error;
-    if (!Profile.IsEmpty()) UFactorySettings::Decode(Profile, Current, Error);
-    if (Pending == ERequest::Apply) SetDraft(UFactorySettings::Encode({}));
-    FieldChanged(FieldBox->GetSelectedOption(), ESelectInfo::Direct);
+    if (Action == EReply::Reload) LoadProfile();
 }
 
 void UFactorySettingsWidget::ChangeField()
@@ -338,8 +390,13 @@ void UFactorySettingsWidget::ChangeField()
     TMap<FString, FString> Draft;
     FString Error;
     if (!UFactorySettings::Decode(DraftBox->GetText().ToString(), Draft, Error)) { SetStatus(Error); return; }
-    Draft.Add(Id.ToString(), ValueBox->GetText().ToString());
-    SetDraft(UFactorySettings::Encode(Draft));
+    const FString Value = ValueBox->GetText().ToString();
+    if (Value.Len() > UFactorySettings::MaxValueLength) { SetStatus(TEXT("Value exceeds the setting limit.")); return; }
+    Draft.Add(Id.ToString(), Value);
+    const FString Encoded = UFactorySettings::Encode(Draft);
+    if (Draft.Num() > UFactorySettings::MaxEntries || Encoded.Len() > UFactorySettings::MaxProfileLength)
+    { SetStatus(TEXT("Apply the existing draft first, then stage this field.")); return; }
+    SetDraft(Encoded);
     SetStatus(TEXT("Value staged. Preview the draft before applying it."));
 }
 
@@ -371,7 +428,10 @@ void UFactorySettingsWidget::Reset(const FString* Section)
     for (const auto& Pair : Service->Fields())
         if (Current.Contains(Pair.Key.ToString()) && (!Section || Pair.Value.Section == *Section))
             Draft.Add(Pair.Key.ToString(), Pair.Value.Default);
-    SetDraft(UFactorySettings::Encode(Draft));
+    TArray<FString> Pages;
+    if (!UFactorySettings::EncodePages(Draft, Pages, Error)) { SetStatus(Error); return; }
+    if (Pages.Num() != 1) { SetStatus(TEXT("Defaults span multiple pages. Reset a smaller section or field.")); return; }
+    SetDraft(Pages[0]);
     FieldChanged(FieldBox->GetSelectedOption(), ESelectInfo::Direct);
     SetStatus(TEXT("Defaults staged. Preview the draft before applying it."));
 }
@@ -379,15 +439,18 @@ void UFactorySettingsWidget::Reset(const FString* Section)
 void UFactorySettingsWidget::Export()
 {
     if (Current.IsEmpty()) { SetStatus(TEXT("No current settings are available in this scope.")); return; }
-    const FString Profile = UFactorySettings::Encode(Current);
-    FPlatformApplicationMisc::ClipboardCopy(*Profile);
-    SetStatus(TEXT("Current profile copied to the clipboard."));
+    if (!Snapshot.IsValidIndex(CopyPage)) return;
+    FPlatformApplicationMisc::ClipboardCopy(*Snapshot[CopyPage]);
+    SetStatus(FString::Printf(TEXT("Copied page %d of %d. Paste before copying the next page."), CopyPage + 1, Snapshot.Num()));
+    CopyPage = (CopyPage + 1) % Snapshot.Num();
 }
 
 void UFactorySettingsWidget::Preview()
 {
     if (ExpectedRequest) return;
     const FString Draft = DraftBox->GetText().ToString();
+    if (Draft.Len() > UFactorySettings::MaxProfileLength)
+    { SetStatus(TEXT("Draft exceeds the profile limit. Preview a smaller set of changes.")); return; }
     if (auto* Service = Settings(); Service && (bLocal || UFactorySettings::CanManageWorld(GetOwningPlayer())))
     {
         FString Message;
@@ -397,7 +460,7 @@ void UFactorySettingsWidget::Preview()
     else if (auto* Remote = Transport())
     {
         Pending = ERequest::Preview;
-        ExpectedRequest = ++RequestId;
+        ExpectedRequest = NextSettingsRequest();
         Remote->ServerPreview(ExpectedRequest, Draft);
     }
 }
@@ -410,12 +473,13 @@ void UFactorySettingsWidget::Apply()
     {
         FString Result;
         if (Service->ApplyProfile(GetOwningPlayer(), bLocal, Candidate, Prior, Result)) LoadProfile();
+        else { Candidate.Reset(); Prior.Reset(); }
         SetStatus(Result);
     }
     else if (auto* Remote = Transport())
     {
         Pending = ERequest::Apply;
-        ExpectedRequest = ++RequestId;
+        ExpectedRequest = NextSettingsRequest();
         Remote->ServerApply(ExpectedRequest, Candidate, Prior);
     }
 }

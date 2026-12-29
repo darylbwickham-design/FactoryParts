@@ -12,6 +12,12 @@ assert.deepEqual(['SOLID','LIQUID','GAS'].map(f=>items.filter(i=>i.form===f).len
 const plugin=JSON.parse(read('FactoryParts.uplugin'));
 assert.deepEqual(plugin.Plugins.map(p=>p.Name),['SML']);
 assert.equal(plugin.Modules.length,1);
+assert.equal(plugin.VersionName,plugin.SemVersion+'-dev');
+assert(plugin.Version>6 && plugin.SemVersion!=='0.4.1','The pre-item build must not satisfy new consumer requirements');
+const lab=JSON.parse(read('Developer/PartsLab/PartsLab.uplugin'));
+assert.equal(lab.Plugins.find(p=>p.Name==='FactoryParts')?.SemVersion,'^'+plugin.SemVersion);
+require('./catalogue.cjs');
+require('./consumer-rules.test.cjs');
 const assets=fs.readdirSync(path.join(root,'Content'),{recursive:true}).filter(f=>f.endsWith('.uasset'));
 assert.equal(assets.length,1087);
 for(const [key,digest] of Object.entries(hashes)) {
@@ -33,6 +39,16 @@ for(const file of fs.readdirSync(source,{recursive:true}).filter(f=>/\.(cpp|h|in
 console.log('PASS source, item payloads, mounts and eight fitting/finish IDs');
 if(process.argv.includes('--stage')) {
     const q='.qa/Q/';
+    // A previous cook can still have the same filenames and successful logs.
+    for(const [src,dst] of [['Source','FactoryParts/Source'],['Developer/PartsLab','PartsLab'],['Content','FactoryParts/Content']]) {
+        for (const file of fs.readdirSync(path.join(root,src),{recursive:true})) {
+            const rel=path.join(src,file);
+            if (!fs.statSync(path.join(root,rel)).isFile()) continue;
+            assert(read(rel).equals(read(path.join(q,'Mods',dst,file))),'Stale stage input '+rel);
+        }
+    }
+    assert(read('FactoryParts.uplugin').equals(read(q+'Mods/FactoryParts/FactoryParts.uplugin')),'Stale stage descriptor');
+    assert(read(q+'PartsLab.log').includes('PartsLab extension, settings pages and campaign ID checks passed'),'Missing current PartsLab regression results');
     for(const platform of ['Windows','WindowsServer']) {
         const cooked=path.join(root,q,'Mods/FactoryParts/Saved/Cooked',platform,'FactoryGame/Mods/FactoryParts/Content');
         for(const asset of assets) for(const f of [asset,asset.replace(/\.uasset$/,'.uexp')]) {

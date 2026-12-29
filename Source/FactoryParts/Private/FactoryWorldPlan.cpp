@@ -1,4 +1,5 @@
 #include "FactoryWorldPlan.h"
+#include "FactoryProfileRules.h"
 
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
@@ -90,6 +91,12 @@ TArray<const FFactoryDefinition*> FFactoryResolvedPlan::Track(FName Id) const
     return Result;
 }
 
+bool UFactoryWorldPlan::IsCampaignNameValid(const FString& Name)
+{
+    return FactoryProfileRules::FitsCampaignField(*Name, Name.Len(), MaxCampaignLength) &&
+        Name == Name.TrimStartAndEnd() && !Name.Equals(TEXT("None"), ESearchCase::IgnoreCase);
+}
+
 FName UFactoryWorldPlan::StartupSelection()
 {
     const TCHAR* CommandLine = FCommandLine::Get();
@@ -98,9 +105,9 @@ FName UFactoryWorldPlan::StartupSelection()
     if (!FParse::Value(CommandLine, TEXT("FactoryCampaign="), Selection) && GConfig)
         GConfig->GetString(TEXT("FactoryParts.Startup"), TEXT("Campaign"), Selection, GGameIni);
     Selection.TrimStartAndEndInline();
-    // Retain invalid nonempty selections so Freeze can diagnose them rather than silently selecting vanilla.
-    return Selection.Equals(TEXT("Vanilla"), ESearchCase::IgnoreCase) || Selection.IsEmpty() ? NAME_None :
-        FName(*Selection.Left(NAME_SIZE - 1));
+    if (Selection.IsEmpty() || Selection.Equals(TEXT("Vanilla"), ESearchCase::IgnoreCase)) return NAME_None;
+    // An invalid nonempty selection must never turn into NAME_None or a truncated real ID.
+    return IsCampaignNameValid(Selection) ? FName(*Selection) : FName(TEXT("|InvalidCampaign"));
 }
 
 FFactoryProvider UFactoryWorldPlan::NativeProvider(FName Plugin, FName Capability)
@@ -117,6 +124,14 @@ FFactoryProvider UFactoryWorldPlan::NativeProvider(FName Plugin, FName Capabilit
 bool UFactoryWorldPlan::RegisterProvider(const FFactoryProvider& Provider, FString& Error)
 {
     const FFactoryPack& Pack = Provider.Pack;
+    for (FName Id : {Provider.Campaign, Provider.ExtendsCampaign})
+    {
+        if (!Id.IsNone() && (Id == TEXT("Vanilla") || !IsCampaignNameValid(Id.ToString())))
+        {
+            Error = FString::Printf(TEXT("Provider %s has an invalid campaign ID. Use up to %d characters without | or reserved Vanilla."), *Pack.Id.ToString(), MaxCampaignLength);
+            return false;
+        }
+    }
     if (bFrozen || Pack.Id.IsNone() || Pack.SchemaVersion != 1 || Pack.ContentRevision < 1 ||
         Pack.Plugin.IsNone() || Pack.AssetRoot != TEXT("/") + Pack.Plugin.ToString() ||
         Pack.Contract.Id != TEXT("FactoryParts.WorldPlan") || !Supported(Pack.Contract, ContractVersion) ||
@@ -165,6 +180,8 @@ const FFactoryResolvedPlan* UFactoryWorldPlan::Freeze(FName Campaign, FString& E
         return nullptr;
     };
     if (!Failure.IsEmpty()) return Reject(Failure);
+    if (!Campaign.IsNone() && (Campaign == TEXT("Vanilla") || !IsCampaignNameValid(Campaign.ToString())))
+        return Reject(FString::Printf(TEXT("Invalid startup campaign. Use up to %d characters without |, or select Vanilla."), MaxCampaignLength));
     int32 CampaignProviders = 0;
     TMap<FName, int32> Versions;
     TMap<FName, FName> CapabilityOwners;

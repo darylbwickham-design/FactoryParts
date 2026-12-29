@@ -2,6 +2,7 @@
 
 #include "Blueprint/UserWidget.h"
 #include "FGRemoteCallObject.h"
+#include "FactoryProfileRules.h"
 #include "FactorySettingsWidget.generated.h"
 
 class UComboBoxString;
@@ -19,7 +20,7 @@ public:
     UFUNCTION(Server, Reliable) void ServerSnapshot(int32 Request);
     UFUNCTION(Server, Reliable) void ServerPreview(int32 Request, const FString& Profile);
     UFUNCTION(Server, Reliable) void ServerApply(int32 Request, const FString& Profile, const FString& Baseline);
-    UFUNCTION(Client, Reliable) void ClientResult(int32 Request, const FString& Profile, const FString& Baseline, const FString& Status);
+    UFUNCTION(Client, Reliable) void ClientResult(int32 Request, const FString& Profile, const FString& Baseline, const FString& Status, bool bSuccess, bool bMore);
 private:
     UPROPERTY(Replicated) bool NetField = false;
 };
@@ -30,7 +31,7 @@ class UFactorySettingsWidget : public UUserWidget
     GENERATED_BODY()
 public:
     void InitializeSearch(const FString& Search);
-    void RemoteResult(int32 Request, const FString& Profile, const FString& Baseline, const FString& Status);
+    void RemoteResult(int32 Request, const FString& Profile, const FString& Baseline, const FString& Status, bool bSuccess, bool bMore);
     TSharedRef<SWidget> RebuildWidget() override;
     void NativeConstruct() override;
     void NativeDestruct() override;
@@ -51,6 +52,7 @@ private:
     UFUNCTION() void Close();
 
     void LoadProfile();
+    void ReadSnapshot(const TArray<FString>& Pages);
     void SetDraft(const FString& Text);
     void SetStatus(const FString& Text);
     void Reset(const FString* Section);
@@ -67,12 +69,13 @@ private:
     UPROPERTY(Transient) TObjectPtr<UTextBlock> StatusText;
     TMap<FString, FName> Options;
     TMap<FString, FString> Current;
+    TArray<FString> Snapshot;
+    int32 CopyPage = 0;
     FString InitialSearch;
     FString Candidate;
     FString Prior;
-    int32 RequestId = 0;
     int32 ExpectedRequest = 0;
-    enum class ERequest : uint8 { Snapshot, Preview, Apply };
+    using ERequest = FactoryProfileRules::ERequest;
     ERequest Pending = ERequest::Snapshot;
     bool bLocal = true;
     bool bHadCursor = false;

@@ -1,6 +1,8 @@
 #include "PartsLab.h"
 #include "FactoryItems.h"
 #include "FactoryItemLibrary.h"
+#include "FactorySettings.h"
+#include "FactoryWorldPlan.h"
 #include "Modules/ModuleManager.h"
 #include "Registry/ModContentRegistry.h"
 #include "Engine/World.h"
@@ -11,10 +13,114 @@
 
 IMPLEMENT_MODULE(FDefaultModuleImpl, PartsLab)
 
+UPartsLabTestPin::UPartsLabTestPin()
+{
+    mUseDisplayNameAndDescription = true;
+    mDisplayName = INVTEXT("Lab Pin");
+    mDescription = INVTEXT("Consumer extension test fixture.");
+    mStackSize = EStackSize::SS_BIG;
+    mForm = EResourceForm::RF_SOLID;
+    UpdateCachedStackSize();
+    mSmallIcon = mPersistentBigIcon = UFGItemDescriptor::GetSmallIcon(UFPMaterial_Iron::StaticClass());
+    mConveyorMesh = UFGItemDescriptor::GetItemMesh(UFPMaterial_Iron::StaticClass());
+}
+
 namespace
 {
     const TCHAR* RodPath = TEXT("/Game/FactoryGame/Resource/Parts/IronRod/Desc_IronRod.Desc_IronRod_C");
     const TCHAR* ConstructorPath = TEXT("/Game/FactoryGame/Buildable/Factory/ConstructorMk1/Build_ConstructorMk1.Build_ConstructorMk1_C");
+
+    bool CheckExtension()
+    {
+        using Api = UFactoryItemLibrary;
+        auto* Pin = UPartsLabTestPin::StaticClass();
+        auto* Extension = NewObject<UFactoryItemExtension>(Pin, NAME_None, RF_Transient);
+        Extension->Plugin = TEXT("PartsLab");
+        Extension->ContentRevision = 2;
+        FFactoryItemEntry Entry;
+        Entry.Id = TEXT("PartsLab.Material.Pin");
+        Entry.Descriptor = Pin;
+        Extension->Items.Add(Entry);
+        FFactoryItemInfo Found;
+        FString Error;
+        if (!Api::FindItem(Entry.Id, Found, Error, {Extension, Extension}) ||
+            Found.Descriptor != Pin || Found.Revision != 2 ||
+            Api::FindItem(Entry.Id, Found, Error, {}) || Found.Descriptor) return false;
+        FFactoryItemQuantity Quantity;
+        Quantity.Id = Entry.Id;
+        Quantity.Amount = 3;
+        TArray<FItemAmount> Bill;
+        if (!Api::ResolveAmounts({Quantity}, Bill, Error, {Extension}) || Bill.Num() != 1 ||
+            Bill[0].Amount != 3 || Bill[0].ItemClass != Pin) return false;
+        const auto Rejected = [&]()
+        {
+            return !Api::ResolveAmounts({Quantity}, Bill, Error, {Extension}) && Bill.IsEmpty() && !Error.IsEmpty();
+        };
+        Extension->Items.Add(Entry);
+        if (!Rejected()) return false;
+        Extension->Items.Last().Id = TEXT("PartsLab.Material.SecondPin");
+        if (!Rejected()) return false;
+        Extension->Items.Pop();
+        Extension->Items[0].Descriptor = UFPMaterial_Gear::StaticClass();
+        if (!Rejected()) return false;
+        Extension->Items[0] = Entry;
+        Extension->Plugin = TEXT("AnotherPlugin");
+        if (!Rejected()) return false;
+        Extension->Plugin = TEXT("PartsLab");
+        Extension->Schema = 2;
+        return Rejected();
+    }
+
+    bool CheckProfiles()
+    {
+        TArray<FString> Pages;
+        TMap<FString, FString> Input, Decoded;
+        FString Error;
+        const auto RoundTrip = [&](int32 Count)
+        {
+            if (!UFactorySettings::EncodePages(Input, Pages, Error) || Pages.Num() != Count) return false;
+            TMap<FString, FString> Merged;
+            for (const auto& Page : Pages)
+            {
+                if (!UFactorySettings::Decode(Page, Decoded, Error)) return false;
+                for (const auto& Pair : Decoded)
+                {
+                    if (Merged.Contains(Pair.Key)) return false;
+                    Merged.Add(Pair.Key, Pair.Value);
+                }
+            }
+            return Merged.OrderIndependentCompareEqual(Input);
+        };
+        if (!RoundTrip(1)) return false;
+        for (int32 I = 0; I < 128; ++I) Input.Add(FString::FromInt(I), TEXT("ok"));
+        if (!RoundTrip(1)) return false;
+        Input.Add(TEXT("Extra"), TEXT("ok"));
+        if (!RoundTrip(2)) return false;
+        Input.Reset();
+        Input.Add(TEXT("A"), FString::ChrN(12000, 'a'));
+        Input.Add(TEXT("B"), FString::ChrN(12000, 'b'));
+        if (!RoundTrip(2)) return false;
+        Input.Add(TEXT("C"), FString::ChrN(16000, '"'));
+        if (UFactorySettings::EncodePages(Input, Pages, Error) || !Pages.IsEmpty() || Error.IsEmpty()) return false;
+        return !UFactorySettings::Decode(TEXT("{\"version\":1,\"settings\":[{\"id\":\"A\",\"value\":true}]}"), Decoded, Error)
+            && !UFactorySettings::Decode(TEXT("{\"version\":1,\"settings\":[{\"id\":2,\"value\":\"A\"}]}"), Decoded, Error);
+    }
+
+    bool CheckSelectionNames(UWorld* World)
+    {
+        const FString Longest = FString::ChrN(96, 'a');
+        UFactoryWorldPlan* Plan = NewObject<UFactoryWorldPlan>(World);
+        auto Offer = UFactoryWorldPlan::NativeProvider(TEXT("PartsLab"), TEXT("PartsLab.Test"));
+        FString Error;
+        for (const FString& Name : {Longest + TEXT("a"), FString::ChrN(128, 'a'), FString::ChrN(129, 'a'), FString(TEXT("Bad|Id"))})
+        {
+            Offer.Campaign = FName(*Name);
+            if (UFactoryWorldPlan::IsCampaignNameValid(Name) || Plan->RegisterProvider(Offer, Error)) return false;
+        }
+        Offer.Campaign = FName(*Longest);
+        return UFactoryWorldPlan::IsCampaignNameValid(Longest) && Plan->RegisterProvider(Offer, Error) &&
+            Plan->Freeze(Offer.Campaign, Error) != nullptr;
+    }
 }
 
 UPartsLabBillet::UPartsLabBillet()
@@ -126,6 +232,10 @@ int32 UPartsLabCommandlet::Main(const FString& Params)
     // Commandlet worlds skip SML discovery. Exercise its actual registration
     // callbacks on an isolated registry without starting a game or unlocking anything.
     UWorld* World = NewObject<UWorld>(GetTransientPackage());
+    if (!CheckExtension()) return 21;
+    if (!CheckProfiles()) return 22;
+    if (!CheckSelectionNames(World)) return 23;
+    UE_LOG(LogTemp, Display, TEXT("PartsLab extension, settings pages and campaign ID checks passed"));
     FSubsystemCollection<UWorldSubsystem> Collection;
     auto* Registry = NewObject<UModContentRegistry>(World);
     Registry->Initialize(Collection);

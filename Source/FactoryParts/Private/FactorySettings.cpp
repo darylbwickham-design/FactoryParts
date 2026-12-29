@@ -1,4 +1,5 @@
 #include "FactorySettings.h"
+#include "FactoryProfileRules.h"
 #include "FactorySettingsWidget.h"
 #include "FactoryWorldPlan.h"
 #include "Blueprint/WidgetBlueprintLibrary.h"
@@ -11,7 +12,7 @@
 
 bool UFactorySettings::Add(FFactorySetting Field)
 {
-    if (Field.Id.IsNone() || Field.Section.IsEmpty() || Field.Label.IsEmpty() || !Field.Read ||
+    if (Field.Id.IsNone() || Field.Id.ToString().Len() > 128 || Field.Section.IsEmpty() || Field.Label.IsEmpty() || !Field.Read ||
         !Field.Write || (!Field.Restore && !Field.CaptureUndo) ||
         (Field.Type == EFactorySettingType::Structured && !Field.Normalize) ||
         Bindings.Contains(Field.Id)) return false;
@@ -89,7 +90,7 @@ bool UFactorySettings::Decode(const FString& Profile, TMap<FString, FString>& Va
     }
     const auto& Entries = Root->GetArrayField(TEXT("settings"));
     TMap<FString, FString> Draft;
-    if (Entries.Num() > 128)
+    if (Entries.Num() > MaxEntries)
     {
         Error = TEXT("A profile can contain up to 128 settings.");
         return false;
@@ -99,6 +100,7 @@ bool UFactorySettings::Decode(const FString& Profile, TMap<FString, FString>& Va
         const TSharedPtr<FJsonObject>* Item = nullptr;
         FString Id, Value;
         if (!Entry || !Entry->TryGetObject(Item) || !Item || !*Item || (*Item)->Values.Num() != 2 ||
+            !(*Item)->HasTypedField<EJson::String>(TEXT("id")) || !(*Item)->HasTypedField<EJson::String>(TEXT("value")) ||
             !(*Item)->TryGetStringField(TEXT("id"), Id) || !(*Item)->TryGetStringField(TEXT("value"), Value) ||
             Id.IsEmpty() || Id.Len() > 128 || Value.Len() > MaxValueLength || Draft.Contains(Id))
         {
@@ -134,15 +136,68 @@ FString UFactorySettings::Encode(const TMap<FString, FString>& Values)
     return Profile;
 }
 
-FString UFactorySettings::ExportProfile(APlayerController* Player, bool bLocal) const
+bool UFactorySettings::EncodePages(const TMap<FString, FString>& Values, TArray<FString>& Pages, FString& Error)
 {
-    FString Error;
-    if (!Authorize(Player, bLocal, Error)) return {};
+    Pages.Reset();
+    Error.Reset();
+    TArray<FString> Keys;
+    Values.GetKeys(Keys);
+    Keys.Sort();
+    TArray<FString> Result;
+    TMap<FString, FString> Page;
+    // Split by the actual escaped JSON size. Never split a setting across pages.
+    using FactoryProfileRules::EPage;
+    const auto AppendRange = [&](int32 Start, int32 Count) -> EPage
+    {
+        Page.Reset();
+        for (int32 Index = Start; Index < Start + Count; ++Index)
+        {
+            const auto& Id = Keys[Index];
+            const auto& Value = Values.FindChecked(Id);
+            if (Id.IsEmpty() || Id.Len() > 128 || Value.Len() > MaxValueLength)
+            {
+                Error = FString::Printf(TEXT("Setting %s exceeds its ID or value limit."), *Id);
+                return EPage::Invalid;
+            }
+            Page.Add(Id, Value);
+        }
+        FString Profile = Encode(Page);
+        if (Profile.Len() <= MaxProfileLength)
+        {
+            Result.Add(MoveTemp(Profile));
+            return EPage::Accepted;
+        }
+        if (Count <= 1)
+        {
+            Error = FString::Printf(TEXT("Setting %s exceeds the encoded profile limit."), *Keys[Start]);
+            return EPage::Invalid;
+        }
+        return EPage::TooLarge;
+    };
+    if (!FactoryProfileRules::VisitPages(Keys.Num(), MaxEntries, AppendRange)) return false;
+    Pages = MoveTemp(Result);
+    return true;
+}
+
+bool UFactorySettings::ExportProfilePages(APlayerController* Player, bool bLocal, TArray<FString>& Pages, FString& Error) const
+{
+    Pages.Reset();
+    if (!Authorize(Player, bLocal, Error)) return false;
     TMap<FString, FString> Values;
     for (const auto& Pair : Bindings)
         if ((Pair.Value.Scope == EFactorySettingScope::Local) == bLocal)
             Values.Add(Pair.Key.ToString(), Pair.Value.Read());
-    return Encode(Values);
+    return EncodePages(Values, Pages, Error);
+}
+
+FString UFactorySettings::ExportProfile(APlayerController* Player, bool bLocal) const
+{
+    TArray<FString> Pages;
+    FString Error;
+    if (!ExportProfilePages(Player, bLocal, Pages, Error)) return {};
+    if (Pages.Num() == 1) return MoveTemp(Pages[0]);
+    UE_LOG(LogTemp, Warning, TEXT("Factory settings span %d pages. Use ExportProfilePages."), Pages.Num());
+    return {};
 }
 
 bool UFactorySettings::Inspect(bool bLocal, const FString& Profile, TMap<FString, FString>& Proposed,
@@ -165,6 +220,11 @@ bool UFactorySettings::Inspect(bool bLocal, const FString& Profile, TMap<FString
         Seen.Add(Id);
         FString& Value = Proposed.FindChecked(Key);
         const FString Current = Field->Read();
+        if (Current.Len() > MaxValueLength)
+        {
+            Result = Key + TEXT(" exceeds the saved value limit.");
+            return false;
+        }
         Prior.Add(Key, Current);
         Value.TrimStartAndEndInline();
         if (Field->Type == EFactorySettingType::Toggle)
@@ -267,7 +327,16 @@ bool UFactorySettings::ApplyProfile(APlayerController* Player, bool bLocal, cons
         if (Value == Prior.FindChecked(Key)) continue;
         const auto& Field = Bindings.FindChecked(FName(*Key, FNAME_Find));
         if (Field.CaptureUndo)
-            Undo.Add(Field.CaptureUndo());
+        {
+            auto Restore = Field.CaptureUndo();
+            if (!Restore)
+            {
+                for (int32 Index = Undo.Num() - 1; Index >= 0; --Index) Undo[Index]();
+                Result = Key + TEXT(" could not capture its prior state. Transaction rolled back.");
+                return false;
+            }
+            Undo.Add(MoveTemp(Restore));
+        }
         else
             Undo.Add([Binding = &Field, Previous = Prior.FindChecked(Key)] { Binding->Restore(Previous); });
         if (Field.Write(Value, Result))

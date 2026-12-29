@@ -120,6 +120,8 @@ class FACTORYPARTS_API UFactoryWorldPlan : public UWorldSubsystem
 
 public:
     static constexpr int32 ContractVersion = 1;
+    static constexpr int32 MaxCampaignLength = 96;
+    static bool IsCampaignNameValid(const FString& Name);
     static FName StartupSelection();
     static void RegisterNetworkPreflight();
     static bool ReadServerStamp(const UWorld* World, FFactoryPlanStamp& Stamp);

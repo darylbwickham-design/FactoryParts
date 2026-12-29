@@ -38,6 +38,7 @@ class FACTORYPARTS_API UFactorySettings final : public UWorldSubsystem
 public:
     static constexpr int32 MaxProfileLength = 24000;
     static constexpr int32 MaxValueLength = 16384;
+    static constexpr int32 MaxEntries = 128;
     bool Add(FFactorySetting Field);
     const TMap<FName, FFactorySetting>& Fields() const { return Bindings; }
 
@@ -49,6 +50,10 @@ public:
     UFUNCTION(BlueprintCallable, Category="Factory settings")
     FString ExportProfile(APlayerController* Player, bool bLocal) const;
 
+    // Each page is a complete version 1 partial profile, suitable for separate preview.
+    UFUNCTION(BlueprintCallable, Category="Factory settings")
+    bool ExportProfilePages(APlayerController* Player, bool bLocal, TArray<FString>& Pages, FString& Error) const;
+
     UFUNCTION(BlueprintCallable, Category="Factory settings")
     bool PreviewProfile(APlayerController* Player, bool bLocal, const FString& Profile,
         FString& CanonicalProfile, FString& Baseline, FString& Result) const;
@@ -59,6 +64,7 @@ public:
 
     static bool Decode(const FString& Profile, TMap<FString, FString>& Values, FString& Error);
     static FString Encode(const TMap<FString, FString>& Values);
+    static bool EncodePages(const TMap<FString, FString>& Values, TArray<FString>& Pages, FString& Error);
     static FFactorySetting StartupToggle(FName Id, const FString& Section, const FString& Label,
         const FString& Help, const FString& IniSection, const FString& Key, bool Default);
 

@@ -1,8 +1,8 @@
 {
   "FileVersion": 3,
-  "Version": 6,
-  "VersionName": "0.4.1-dev",
-  "SemVersion": "0.4.1",
+  "Version": 7,
+  "VersionName": "0.4.2-dev",
+  "SemVersion": "0.4.2",
   "FriendlyName": "Factory Parts",
   "Description": "Reusable factory artwork and public contracts for factory mods.",
   "CreatedBy": "LumiCon",

@@ -45,7 +45,7 @@ void UFactoryWorldPlan::RegisterNetworkPreflight()
         const auto* World = Connection ? Connection->GetWorld() : nullptr;
         const auto* Coordinator = World ? World->GetSubsystem<UFactoryWorldPlan>() : nullptr;
         const auto* Plan = Coordinator ? Coordinator->GetPlan() : nullptr;
-        if (!Plan || !Coordinator->HasApplied() || Data.Len() > 128 ||
+        if (!Plan || !Coordinator->HasApplied() || !UFactoryWorldPlan::IsCampaignNameValid(Data) ||
             !Data.Equals(CampaignName(Plan->Stamp.Campaign), ESearchCase::IgnoreCase))
             Reject(Connection, TEXT("Factory startup profile mismatch. Join from the matching campaign or vanilla launch profile."));
     });
@@ -57,7 +57,7 @@ void UFactoryWorldPlan::RegisterNetworkPreflight()
         FString Campaign, Remainder, Schema, Hash;
         auto* Game = Instance(Connection);
         if (!Game || Data.Len() > 192 || !Data.Split(TEXT("|"), &Campaign, &Remainder) ||
-            !Remainder.Split(TEXT("|"), &Schema, &Hash) || Hash.Len() != 40 || Campaign.Len() > 96 ||
+            !Remainder.Split(TEXT("|"), &Schema, &Hash) || Hash.Len() != 40 || !UFactoryWorldPlan::IsCampaignNameValid(Campaign) ||
             !Campaign.Equals(CampaignName(UFactoryWorldPlan::StartupSelection()), ESearchCase::IgnoreCase) ||
             !Algo::AllOf(Hash, [](TCHAR Character) { return FChar::IsHexDigit(Character); }))
         {
@@ -75,7 +75,13 @@ void UFactoryWorldPlan::RegisterNetworkPreflight()
         for (auto Entry = Pending.CreateIterator(); Entry; ++Entry)
             if (!Entry.Key().IsValid() || !Entry.Value().Connection.IsValid()) Entry.RemoveCurrent();
         if (auto* Game = Instance(Connection)) Pending.Remove(Game);
-        UModNetworkHandler::SendMessage(Connection, StartupMessage, CampaignName(UFactoryWorldPlan::StartupSelection()));
+        const FString Selection = CampaignName(UFactoryWorldPlan::StartupSelection());
+        if (!UFactoryWorldPlan::IsCampaignNameValid(Selection))
+        {
+            Reject(Connection, TEXT("Invalid Factory startup campaign. Check the launch profile."));
+            return;
+        }
+        UModNetworkHandler::SendMessage(Connection, StartupMessage, Selection);
     });
     Network->OnWelcomePlayer().AddLambda([](UWorld* World, UNetConnection* Connection)
     {

@@ -95,10 +95,10 @@ namespace FactoryPartsItems
                 Row.Description = UFGItemDescriptor::GetItemDescription(Class);
                 Row.Form = UFGItemDescriptor::GetForm(Class);
                 Row.Revision = Asset->ContentRevision;
-                if (Row.Title.IsEmpty() || (Row.Form != EResourceForm::RF_SOLID &&
+                if (Row.Title.IsEmpty() || UFGItemDescriptor::GetStackSize(Class) <= 0 || (Row.Form != EResourceForm::RF_SOLID &&
                     Row.Form != EResourceForm::RF_LIQUID && Row.Form != EResourceForm::RF_GAS))
                 {
-                    Error = TEXT("Invalid item name or form: ") + Id;
+                    Error = TEXT("Invalid item name, stack size or form: ") + Id;
                     return false;
                 }
                 Classes.Add(Class);

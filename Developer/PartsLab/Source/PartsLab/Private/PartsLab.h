@@ -8,7 +8,17 @@
 #include "Module/GameWorldModule.h"
 #include "Engine/DataTable.h"
 #include "FactoryItemLibrary.h"
+#include "Resources/FGItemDescriptor.h"
 #include "PartsLab.generated.h"
+
+// A consumer-owned extension fixture. No schematic or recipe grants this item.
+UCLASS()
+class UPartsLabTestPin : public UFGItemDescriptor
+{
+    GENERATED_BODY()
+public:
+    UPartsLabTestPin();
+};
 
 // A consumer-owned input format. Parts only resolves each side of the bill.
 USTRUCT(BlueprintType)

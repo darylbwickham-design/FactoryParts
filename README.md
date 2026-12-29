@@ -1,10 +1,10 @@
 # Factory Parts
 
-Factory Parts 0.4.1-dev supplies 532 native inventory descriptors, their original icons and meshes, shared fittings, finishes and integration contracts. Installing it with SML leaves vanilla recipes, machines, unlocks and menus alone. Recipe authors select classes, quantities, producers, timing and progression. No campaign or equipment plugin is required.
+Factory Parts 0.4.2-dev supplies 532 native inventory descriptors, their original icons and meshes, shared fittings, finishes and integration contracts. Installing it with SML leaves vanilla recipes, machines, unlocks and menus alone. Recipe authors select classes, quantities, producers, timing and progression. No campaign or equipment plugin is required.
 
 ## Using an item
 
-Read the [developer wiki](https://github.com/darylbwickham-design/FactoryParts/wiki) and [machine-readable catalogue](Developer/items.json). Look up `FactoryParts.Material.Gear` with `UFactoryItemLibrary::FindItem` or select `/Script/FactoryParts.FPMaterial_Gear` as the descriptor class in your FGRecipe. For native code include `FactoryItems.h` and use `UFPMaterial_Gear::StaticClass()`. These are three ways to select one item. The class defaults retain their artwork. Use the [independent PartsLab plugin](Developer/PartsLab) in a separate SDK Mods directory to try a complete recipe chain. See [verification](Developer/Verification.md). Pin API 1.1 by commit as old checkouts carry the same plugin version.
+Read the [developer wiki](https://github.com/darylbwickham-design/FactoryParts/wiki) and [machine-readable catalogue](Developer/items.json). Look up `FactoryParts.Material.Gear` with `UFactoryItemLibrary::FindItem` or select `/Script/FactoryParts.FPMaterial_Gear` as the descriptor class in your FGRecipe. For native code include `FactoryItems.h` and use `UFPMaterial_Gear::StaticClass()`. These are three ways to select one item. The class defaults retain their artwork. Use the [independent PartsLab plugin](Developer/PartsLab) in a separate SDK Mods directory to try a complete recipe chain. See [verification](Developer/Verification.md). Require FactoryParts ^0.4.2 for new consumers. Earlier 0.4.1 builds exist with and without the item API. Rebuild native consumers and match versions on every peer. The catalogue, item API 1.1 and plan stamp schema 2 retain their identities.
 
 The project owner confirms that the original Factory Parts artwork is theirs and grants permission to use it. This supersedes the earlier private-testing note on the recovered catalogue. No rights to other parties' work or game assets are granted. Stock descriptor references resolve in the game.
 
@@ -24,7 +24,7 @@ The shared fittings include the belt and pipe pieces, collar and lining. The lin
 
 ## World plan
 
-Register a provider and its typed handlers in the SML construction phase. The first participating module to initialize freezes the selected plan after all providers have registered. Use stable namespaced IDs and explicit required definitions. Use a route list when several recipes can reach the same definition. A layout lists the physical ports it can actually supply. A definition that uses the layout names its required ports.
+Register a provider and its typed handlers in the SML construction phase. The first participating module to initialize freezes the selected plan after all providers have registered. Use stable namespaced IDs and explicit required definitions. Use a route list when several recipes can reach the same definition. Campaign IDs use at most 96 characters without a vertical bar. Vanilla and None are reserved. A layout lists the physical ports it can actually supply. A definition that uses the layout names its required ports.
 
 The resolver orders packs by capability dependencies. Definitions on the same track can name existing definitions in `Before` and `After`. A track can declare one explicit ending. Shipment actions carry a native phase or a registered order ID alongside a motion ID. A new order can reuse an authored motion.
 
@@ -38,7 +38,7 @@ After an authoritative transaction succeeds, publish its stable event ID, source
 
 Participating features register `FFactorySetting` values with `UFactorySettings`. Use stable field IDs, a section, label, default and scope. Supply live reads and validation, a write callback and an exact restoration callback. Use `PreviewProfile` and `ApplyProfile` from Blueprint or C++. Apply revalidates the payload and rejects a stale baseline. Local preferences are a separate profile scope from world and next-start rules. A remote world edit must come from an authorized server administrator.
 
-Profiles use `{"version":1,"settings":[{"id":"YourPlugin.Section.Field","value":"true"}]}`. Bind choice values to registered IDs. Stage partial profiles by listing their fields and use the preview to read the effective changes. The settings editor can stage defaults for a field, section or profile.
+Profiles use `{"version":1,"settings":[{"id":"YourPlugin.Section.Field","value":"true"}]}`. Bind choice values to registered IDs. Stage partial profiles by listing their fields and use the preview to read the effective changes. The settings editor can stage defaults for a field, section or profile. Use ExportProfilePages to export large scopes. Each page is an independently editable version 1 profile, limited to 128 entries and 24,000 encoded characters. Preview and apply each page separately. A rejected edit retains the draft and requires a fresh preview.
 
 Use `Structured` for a bounded JSON definition. Normalize to a canonical string and run the same runtime preflight in preview and commit. `CaptureUndo` can capture the exact saved state before an edit. Publish feature notifications from `NotifyCommitted` after the profile succeeds.
 
